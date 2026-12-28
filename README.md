@@ -99,8 +99,8 @@ Egern 配置内置了 CA 证书（`ca_p12: egern.p12`，密码 `egern`），导�
 ```
 srule/
 ├── README.md                 本文件
-├── s.conf                    Shadowrocket 配置（精简版，83 行）
-├── rg.conf                   Shadowrocket 配置（完整版，233 行，带中文注释）
+├── s.conf                    Shadowrocket 配置（精简版，90 行）
+├── rg.conf                   Shadowrocket 配置（完整版，306 行，带中文注释）
 ├── xhs.module                小红书去广告模块（Surge / Shadowrocket 用）
 ├── manhua.list               漫画站广告域名（REJECT 用）
 ├── qx/
@@ -170,12 +170,12 @@ AI → 漫画广告拦截（REJECT，仅 s.conf / QX / AiMi）
 
 | | s.conf（精简版） | rg.conf（完整版） |
 | --- | --- | --- |
-| 行数 | 83 行 | 233 行 |
+| 行数 | 90 行 | 306 行 |
 | 注释 | 无 | `[Proxy Group]` 与 `[Rule]` 有完整中文注释，适合学习 |
-| 策略组 | 16 个（含 Pixiv） | 15 个（**没有 Pixiv**） |
-| 规则集 | 28 条 RULE-SET | 27 条 RULE-SET（**没有 Pixiv**） |
+| 策略组 | 19 个（含 Pixiv） | 18 个（**没有 Pixiv**） |
+| 规则集 | 29 条 RULE-SET | 26 条 RULE-SET（**没有 Pixiv、漫画、红果**） |
 | 漫画广告拦截 | 有（`manhua.list` → REJECT，`18comic` 域名走代理） | 没有 |
-| URL 重写 | 一条合并正则 | 两条分开的规则 |
+| URL 重写 | 一条合并正则，跳转保路径 | 一条合并正则，跳转保路径 |
 | MITM 主机名 | `*.google.cn,*.g.cn` | `*.google.cn` |
 
 > 也就是说 `rg.conf` 并不是 `s.conf` 的超集：它多了注释，少了 Pixiv 分组/规则和漫画拦截。**用 Pixiv 或要拦截漫画广告的选 `s.conf`；想看懂配置、逐行学习规则写法的选 `rg.conf`。**
@@ -324,7 +324,7 @@ final, proxy
 - `udp_drop_list = 443, STUN, QUIC`：丢弃 443 端口的 UDP 流量（含 QUIC / STUN），强制回退 HTTP/2，解决部分网络下视频卡顿、加载慢的问题。
 - `excluded_routes`：排除组播与部分游戏服务器 IP，不走代理。
 - `dns_exclusion_list`：`*.10099.com.cn`、`*.cmpassport.com` 等运营商域名不走代理 DNS。
-- DNS：`223.5.5.5`、`119.29.29.29`、`114.114.114.114`；`*.icloud.com`、`*.tencent.com`、`*.weixin.com` 强制走 `119.29.29.29`；`no-ipv6` 关闭 IPv6。
+- DNS：全局 DoH 用 Google + Cloudflare，`*.cn` 域名用腾讯 doh.pub + 阿里 dns.alidns.com；苹果、腾讯、完美世界等域名强制走 `119.29.29.29`；DoH 域名本身用 `address` 写死 IP 防劫持；`no-system` 不用系统 DNS，`no-ipv6` 关闭 IPv6。
 - `profile_img_url`：配置文件头像（GitHub 标志）。
 - `resource_parser_url`：资源解析器（KOP-XIAO 的 `resource-parser.js`），用于解析订阅与规则。
 
@@ -387,7 +387,7 @@ final, proxy
 
 ### manhua.list：漫画广告拦截
 
-8 条 `DOMAIN-SUFFIX` 广告域名（如 `pubadx.one`、`pubfuture-ad.com` 等），在 `s.conf`、QX 与两份 Egern 配置里以 `REJECT` 引用。作用是屏蔽漫画站的广告请求，不是漫画站本身的分流（漫画站域名走代理，见 `18comic` 规则）。
+35 条 `DOMAIN-SUFFIX` 广告域名（如 `pubadx.one`、`realsrv.com`、`tsyndicate.com` 等），在 `s.conf`、QX 与两份 Egern 配置里以 `REJECT` 引用。作用是屏蔽漫画站的广告请求，不是漫画站本身的分流（漫画站域名走代理，见 `18comic` 规则）。
 
 ### 小红书去广告：xhs.js / xhs.module / xhs.sgmodule
 
